@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cloud Notes App</title>
+
+  <style>
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #141e30, #243b55);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: rgba(255,255,255,0.1);
+      padding: 30px;
+      border-radius: 20px;
+      width: 420px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 25px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+      font-size: 42px;
+    }
+
+    .top {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      outline: none;
+      font-size: 15px;
+      transition: 0.3s;
+    }
+
+    input:focus {
+      box-shadow: 0 0 12px #00c6ff;
+    }
+
+    button {
+      padding: 14px 20px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(to right, #00c6ff, #0072ff);
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    #count {
+      text-align: center;
+      margin-top: 20px;
+      opacity: 0.8;
+      font-size: 16px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 20px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    li {
+      background: rgba(255,255,255,0.15);
+      padding: 14px;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      animation: fadeIn 0.4s ease;
+      transition: transform 0.2s ease;
+    }
+
+    li:hover {
+      transform: scale(1.02);
+    }
+
+    small {
+      display: block;
+      margin-top: 6px;
+      opacity: 0.6;
+      font-size: 11px;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12px;
+      opacity: 0.7;
+    }
+
+    @keyframes fadeIn {
+
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>☁ Cloud Notes</h1>
+
+  <div class="top">
+    <input id="note" placeholder="Write your note...">
+    <button onclick="addNote()">Add</button>
+  </div>
+
+  <h3 id="count">0 Notes Stored</h3>
+
+  <ul id="list"></ul>
+
+  <div class="footer">
+    Docker • MongoDB • Nginx • Node.js
+  </div>
+
+</div>
+
+<script>
+
+const input = document.getElementById('note');
+
+input.addEventListener('keypress', function(e) {
+
+  if(e.key === 'Enter') {
+    addNote();
+  }
+
+});
+
+async function loadNotes() {
+
+  const res = await fetch('/notes');
+  const notes = await res.json();
+
+  document.getElementById('count').innerText =
+    `${notes.length} Notes Stored`;
+
+  document.getElementById('list').innerHTML =
+    notes.map(n => `
+      <li>
+        <div>${n.text}</div>
+        <small>${new Date().toLocaleString()}</small>
+      </li>
+    `).join('');
+}
+
+async function addNote() {
+
+  const text = input.value;
+
+  if(text.trim() === '') return;
+
+  await fetch('/notes', {
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json'
+    },
+    body:JSON.stringify({text})
+  });
+
+  input.value = '';
+
+  loadNotes();
+}
+
+loadNotes();
+
+</script>
+
+</body>
+</html>
